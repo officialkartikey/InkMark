@@ -1,0 +1,11 @@
+[project]
+name="inkmark-detector"
+version="0.1.0"
+requires-python=">=3.12,<3.13"
+dependencies=["fastapi","uvicorn","transformers>=4.48,<4.50","torch==2.8.0","sentencepiece","protobuf","python-dotenv","pytest","httpx"]
+[tool.uv.sources]
+torch = {index="cpu"}
+[[tool.uv.index]]
+name="cpu"
+url="https://download.pytorch.org/whl/cpu"
+explicit=true

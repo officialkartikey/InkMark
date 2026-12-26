@@ -1,0 +1,36 @@
+{
+  "name": "backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "demo": "tsx demo.ts",
+    "dev": "tsx watch index.ts",
+    "start": "tsx index.ts",
+    "seed": "tsx seed.ts",
+    "check": "tsc"
+  },
+  "dependencies": {
+    "@types/bcrypt": "latest",
+    "@types/cookie-parser": "latest",
+    "@types/cors": "latest",
+    "@types/express": "^5",
+    "@types/jsonwebtoken": "latest",
+    "@types/multer": "latest",
+    "@types/sanitize-html": "latest",
+    "bcrypt": "latest",
+    "cloudinary": "latest",
+    "cookie-parser": "latest",
+    "cors": "latest",
+    "dotenv": "latest",
+    "entities": "^9.0.0",
+    "express": "^5",
+    "express-rate-limit": "latest",
+    "jsonwebtoken": "latest",
+    "mongoose": "^8",
+    "multer": "latest",
+    "sanitize-html": "latest",
+    "sharp": "latest",
+    "tsx": "latest",
+    "zod": "^4"
+  }
+}

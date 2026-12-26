@@ -1,0 +1,25 @@
+{
+  "name": "inkmark",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "setup": "node setup.mjs",
+    "demo": "npm run demo -w backend",
+    "test": "node smoke.mjs",
+    "dev": "concurrently \"npm run dev -w frontend\" \"npm run dev -w backend\" \"npm run ai\"",
+    "ai": "cd ai-detection-service && uv run uvicorn main:app",
+    "check": "npm run check --workspaces",
+    "build": "npm run build -w frontend",
+    "seed": "npm run seed -w backend"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "concurrently": "^9",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3",
+    "typescript": "~5.9.3"
+  }
+}
