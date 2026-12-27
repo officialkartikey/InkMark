@@ -7,5 +7,7 @@ export const env = z
     JWT_SECRET: z.string().min(32),
     FRONTEND_URL: z.url(),
     AI_SERVICE_URL: z.url(),
+    AI_SERVICE_KEY: z.string().min(1).optional(),
+    AI_SERVICE_TIMEOUT_MS: z.coerce.number().int().positive().max(145000).default(140000),
   })
   .parse(process.env);

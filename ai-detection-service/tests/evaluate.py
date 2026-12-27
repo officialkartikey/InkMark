@@ -1,6 +1,9 @@
 """Run against an already started service. These are smoke samples, not a benchmark."""
 import os
 import httpx
+from dotenv import load_dotenv
+
+load_dotenv()
 
 samples = {
     "human / Austen, Pride and Prejudice": (
@@ -24,7 +27,8 @@ samples = {
 }
 for label, text in samples.items():
     result = httpx.post(os.getenv("AI_SERVICE_URL", "http://localhost:8000") + "/detect",
-                        json={"text": text}, timeout=240).raise_for_status().json()
+                        headers={"x-api-key": os.environ["AI_SERVICE_KEY"]},
+                        json={"text": text}, timeout=145).raise_for_status().json()
     print(label, result["aiScore"], result["totalChunks"], flush=True)
     assert abs(result["aiScore"] + result["humanScore"] - 100) < 0.001
     assert len(result["chunks"]) == result["totalChunks"]

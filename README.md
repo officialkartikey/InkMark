@@ -58,7 +58,7 @@ This publishes four original AI-written sample articles under the signed-in admi
 | File | Settings |
 | --- | --- |
 | backend/.env | PORT defaults to 5000. MONGODB_URI defaults in setup to mongodb://127.0.0.1:27017/inkmark. For Atlas supply the database name, an authorized database user and network access. JWT_SECRET needs at least 32 characters. ADMIN_EMAIL and ADMIN_PASSWORD supply the seed and demo scripts. |
-| backend/.env | FRONTEND_URL is the exact browser origin http://localhost:3000. AI_SERVICE_URL is http://localhost:8000. Omit trailing slashes. |
+| backend/.env | FRONTEND_URL is the exact browser origin http://localhost:3000. AI_SERVICE_URL is http://localhost:8000. Set the same AI_SERVICE_KEY in backend/.env and ai-detection-service/.env. Fresh setup generates the pair. Existing installations should follow the [local key instructions](ai-detection-service/DEPLOYMENT.md#local-development). |
 | frontend/.env | NEXT_PUBLIC_API_URL is http://localhost:5000/api and is included in the client build. |
 | ai-detection-service/.env | MODEL_ID defaults to desklib/ai-text-detector-v1.01. Other IDs are rejected. |
 
@@ -71,7 +71,7 @@ flowchart LR
   UI[Next.js browser UI] -->|REST and HTTP-only cookie| API[Express]
   API -->|Mongoose| DB[(MongoDB)]
   API -->|Optional image buffer| CD[Cloudinary]
-  API -->|POST /detect| AI[FastAPI on CPU]
+  API -->|POST /detect| AI[FastAPI on Modal CPU]
   AI --> HF[Desklib checkpoint]
   UI -->|Read images| CD
 ```
@@ -164,6 +164,8 @@ Run services individually with npm.cmd run dev -w frontend, npm.cmd run dev -w b
 
 ## Deployment and limits
 
-Build Next.js with the public API URL set and run npx.cmd next start from frontend. Start Express with npm.cmd start -w backend. Run one Uvicorn worker from the AI directory on a private interface reachable by Express. Provide secrets via environment variables and restrict database access. Use HTTPS with the UI and API on the same hostname (for example proxy /api to Express) so the host-only cookie reaches Next.js and Express, configure FRONTEND_URL exactly and allow time for CPU inference. Review the model license before deployment.
+Deploy Next.js on Vercel and Express on Render with MongoDB Atlas and Cloudinary. Express calls the Desklib FastAPI service on Modal over HTTPS using a server-only key. Follow the [Modal deployment guide](ai-detection-service/DEPLOYMENT.md) for spending limits, secrets, deployment and verification.
+
+Keep the browser UI and API on the same HTTPS hostname by proxying /api to Express so the host-only cookie reaches both applications. Set FRONTEND_URL to the exact browser origin and build Next.js with the corresponding public API URL. Review the model license before deployment.
 
 This prototype loads article summaries together and uses process-local rate limits and a single detector. It lacks session revocation across devices, pagination and background retries. Future work could add pagination, accessible editorial revisions, broader evaluation across languages and a durable image cleanup retry strategy.

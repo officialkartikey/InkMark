@@ -57,16 +57,25 @@ function hash(text: string) {
 export async function detect(text: string, editor = false) {
   textInput.parse(text);
   try {
-    const response = await fetch(env.AI_SERVICE_URL + "/detect", {
+    if (!env.AI_SERVICE_KEY) fail(503, "AI service configuration error.");
+    const url = new URL(env.AI_SERVICE_URL);
+    url.pathname = url.pathname.replace(/\/+$/, "").replace(/\/detect$/, "") + "/detect";
+    const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      redirect: "error",
+      headers: { "x-api-key": env.AI_SERVICE_KEY, "Content-Type": "application/json" },
       body: JSON.stringify({ text }),
-      signal: AbortSignal.timeout(240000),
+      signal: AbortSignal.timeout(env.AI_SERVICE_TIMEOUT_MS),
     });
+    if (response.status === 401 || response.status === 403)
+      fail(503, "AI service authentication failed.");
     if (response.status === 422) fail(400, "Provide analyzable article text.");
     if (response.ok) return result.parse(await response.json());
   } catch (error) {
-    if ((error as { status?: number }).status === 400) throw error;
+    if (error instanceof Error && error.name === "TimeoutError")
+      fail(504, "AI analysis timed out. Retry shortly.");
+    if (error instanceof Error && "status" in error &&
+        (error.status === 400 || error.status === 503)) throw error;
   }
   return fail(
     503,

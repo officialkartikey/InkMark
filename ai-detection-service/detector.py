@@ -11,6 +11,9 @@ load_dotenv()
 MODEL = "desklib/ai-text-detector-v1.01"
 
 
+REVISION = "5fdea974cd4287c61674951ec78803aa274e2fb7"
+
+
 class Desklib(PreTrainedModel):
     config_class = AutoConfig
 
@@ -31,11 +34,12 @@ class Detector:
     def __init__(self):
         if os.getenv("MODEL_ID", MODEL) != MODEL:
             raise ValueError("Expected MODEL_ID=" + MODEL)
-        self.tokenizer = AutoTokenizer.from_pretrained(MODEL)
+        self.tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
         self.net, info = Desklib.from_pretrained(
-            MODEL, config=AutoConfig.from_pretrained(MODEL), output_loading_info=True
+            MODEL, revision=REVISION,
+            config=AutoConfig.from_pretrained(MODEL, revision=REVISION), output_loading_info=True
         )
-        if any(info.get(k) for k in ("missing_keys", "mismatched_keys", "error_msgs")):
+        if any(info.get(k) for k in ("missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs")):
             raise RuntimeError(info)
         self.net.eval()
 

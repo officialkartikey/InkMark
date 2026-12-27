@@ -1,9 +1,12 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
+const localKey = randomBytes(32).toString("hex");
 for (const service of ["backend", "frontend", "ai-detection-service"]) {
   const path = service + "/.env";
   if (existsSync(path)) continue;
   let sample = readFileSync(path + ".example", "utf8");
+  if (service !== "frontend")
+    sample = sample.replace("AI_SERVICE_KEY=", "AI_SERVICE_KEY=" + localKey);
   if (service === "backend")
     sample = sample
       .replace("MONGODB_URI=", "MONGODB_URI=mongodb://127.0.0.1:27017/inkmark")
