@@ -434,10 +434,15 @@ try {
     .getByRole("button", { name: "Logout" })
     .click();
   await page.waitForURL("**/login");
+  // Simulate browsers without AbortSignal.timeout for both login attempts.
+  await page.evaluate(() => {
+    Object.defineProperty(AbortSignal, "timeout", { value: undefined });
+  });
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(token());
   await Promise.all([authResponse("login", "POST", 401), click("Sign in")]);
   await page.getByText("Invalid email or password").waitFor();
+  assert(await page.getByRole("button", { name: "Sign in" }).isEnabled());
   await page.getByLabel("Password").fill(password);
   await Promise.all([
     authResponse("login", "POST", 200),
@@ -445,6 +450,7 @@ try {
     click("Sign in"),
   ]);
   await page.waitForURL(web + "/");
+  console.log("Login POST 401, retry POST 200 and session GET 200 passed without AbortSignal.timeout");
   for (const width of [1366, 390]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto(web);

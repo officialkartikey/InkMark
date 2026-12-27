@@ -15,6 +15,7 @@ export default function Credentials({
       <section>
         <Logo />
         <form
+          method="post"
           className="space-y-5"
           onSubmit={async (e) => {
             e.preventDefault();
@@ -23,17 +24,25 @@ export default function Credentials({
               return report("Passwords must match.");
             load(true);
             report("");
+            const controller = new AbortController();
+            const timer = window.setTimeout(() => controller.abort(), 90000);
             try {
               await api(
                 register ? "/auth/register" : "/auth/login",
                 data,
                 "POST",
-                AbortSignal.timeout(90000),
+                controller.signal,
               );
               location.replace("/");
             } catch (e) {
-              report((e as Error).message);
+              report(
+                controller.signal.aborted
+                  ? "Request timed out. Please try again."
+                  : (e as Error).message,
+              );
               load(false);
+            } finally {
+              window.clearTimeout(timer);
             }
           }}
         >
