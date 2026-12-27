@@ -24,7 +24,12 @@ export default function Credentials({
             load(true);
             report("");
             try {
-              await api(register ? "/auth/register" : "/auth/login", data);
+              await api(
+                register ? "/auth/register" : "/auth/login",
+                data,
+                "POST",
+                AbortSignal.timeout(90000),
+              );
               location.replace("/");
             } catch (e) {
               report((e as Error).message);
@@ -76,7 +81,7 @@ export default function Credentials({
             </label>
           )}
           <Notice value={error} />
-          <Button className="w-full" disabled={busy}>
+          <Button type="submit" className="w-full" disabled={busy}>
             {busy ? "Please wait…" : register ? "Create account" : "Sign in"}
           </Button>
           <p>

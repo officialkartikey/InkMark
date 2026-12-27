@@ -34,9 +34,7 @@ export type Blog = {
   updatedAt: string;
   detection?: Score | null;
 };
-export const base =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-new URL(base);
+const base = "/api";
 export async function api<T>(
   path: string,
   body?: unknown,

@@ -369,7 +369,17 @@ try {
   const secret = token();
   await page.getByLabel("Password", { exact: true }).fill(secret);
   await page.getByLabel("Confirm password").fill(secret);
-  await click("Create account");
+  const authResponse = (action, method, status) =>
+    page.waitForResponse(
+      (r) =>
+        r.url() === web + "/api/auth/" + action &&
+        r.request().method() === method &&
+        r.status() === status,
+    );
+  await Promise.all([
+    authResponse("register", "POST", 201),
+    click("Create account"),
+  ]);
   await page.waitForURL(web + "/");
   await page.reload();
   await page.locator(".hero").waitFor();
@@ -425,8 +435,15 @@ try {
     .click();
   await page.waitForURL("**/login");
   await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(token());
+  await Promise.all([authResponse("login", "POST", 401), click("Sign in")]);
+  await page.getByText("Invalid email or password").waitFor();
   await page.getByLabel("Password").fill(password);
-  await click("Sign in");
+  await Promise.all([
+    authResponse("login", "POST", 200),
+    authResponse("me", "GET", 200),
+    click("Sign in"),
+  ]);
   await page.waitForURL(web + "/");
   for (const width of [1366, 390]) {
     await page.setViewportSize({ width, height: 850 });

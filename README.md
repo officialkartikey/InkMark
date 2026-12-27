@@ -59,7 +59,7 @@ This publishes four original AI-written sample articles under the signed-in admi
 | --- | --- |
 | backend/.env | PORT defaults to 5000. MONGODB_URI defaults in setup to mongodb://127.0.0.1:27017/inkmark. For Atlas supply the database name, an authorized database user and network access. JWT_SECRET needs at least 32 characters. ADMIN_EMAIL and ADMIN_PASSWORD supply the seed and demo scripts. |
 | backend/.env | FRONTEND_URL is the exact browser origin http://localhost:3000. AI_SERVICE_URL is http://localhost:8000. Set the same AI_SERVICE_KEY in backend/.env and ai-detection-service/.env. Fresh setup generates the pair. Existing installations should follow the [local key instructions](ai-detection-service/DEPLOYMENT.md#local-development). |
-| frontend/.env | NEXT_PUBLIC_API_URL is http://localhost:5000/api and is included in the client build. |
+| frontend/.env | BACKEND_API_URL defaults locally to http://127.0.0.1:5000/api. Browsers always use /api on the UI origin. |
 | ai-detection-service/.env | MODEL_ID defaults to desklib/ai-text-detector-v1.01. Other IDs are rejected. |
 
 For cover images, inline images and profile pictures set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET **only in backend/.env**, then restart Express. Missing credentials disable upload controls. Multer buffers one file up to 5 MiB. Sharp checks decoded JPEG, PNG or WebP data and limits input to 24 megapixels. The API records Cloudinary secure URLs and public IDs. Each new asset records its uploader. Members can attach only their own uploads. Cleanup checks both blog and profile references. Select an inline image to replace or remove it. A sweep runs hourly when configured and deletes unreferenced uploads older than 24 hours. Save your draft before that window expires.
@@ -166,6 +166,6 @@ Run services individually with npm.cmd run dev -w frontend, npm.cmd run dev -w b
 
 Deploy Next.js on Vercel and Express on Render with MongoDB Atlas and Cloudinary. Express calls the Desklib FastAPI service on Modal over HTTPS using a server-only key. Follow the [Modal deployment guide](ai-detection-service/DEPLOYMENT.md) for spending limits, secrets, deployment and verification.
 
-Keep the browser UI and API on the same HTTPS hostname by proxying /api to Express so the host-only cookie reaches both applications. Set FRONTEND_URL to the exact browser origin and build Next.js with the corresponding public API URL. Review the model license before deployment.
+Set BACKEND_API_URL=https://inkmark-xyof.onrender.com/api on Vercel before building. The previous NEXT_PUBLIC_API_URL is accepted as a fallback on Vercel. Set FRONTEND_URL=https://ink-mark-eight.vercel.app on Render without a trailing slash. Next.js forwards /api requests to Express so the host-only HttpOnly cookie reaches both the page guard and Express. Rebuild after changing the destination. Review the model license before deployment.
 
 This prototype loads article summaries together and uses process-local rate limits and a single detector. It lacks session revocation across devices, pagination and background retries. Future work could add pagination, accessible editorial revisions, broader evaluation across languages and a durable image cleanup retry strategy.
