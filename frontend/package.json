@@ -7,22 +7,26 @@
     "check": "tsc"
   },
   "dependencies": {
+    "@radix-ui/react-slot": "latest",
+    "@tailwindcss/postcss": "latest",
+    "@tiptap/extension-image": "latest",
+    "@tiptap/pm": "latest",
+    "@tiptap/react": "latest",
+    "@tiptap/starter-kit": "latest",
+    "class-variance-authority": "latest",
+    "clsx": "latest",
+    "dompurify": "latest",
+    "lucide-react": "latest",
     "next": "latest",
     "react": "latest",
     "react-dom": "latest",
-    "@types/react": "latest",
-    "@types/react-dom": "latest",
-    "tailwindcss": "latest",
-    "@tailwindcss/postcss": "latest",
-    "@tiptap/react": "latest",
-    "@tiptap/pm": "latest",
-    "@tiptap/starter-kit": "latest",
-    "@tiptap/extension-image": "latest",
-    "lucide-react": "latest",
-    "class-variance-authority": "latest",
-    "clsx": "latest",
     "tailwind-merge": "latest",
-    "@radix-ui/react-slot": "latest",
-    "dompurify": "latest"
+    "tailwindcss": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2"
   }
 }
